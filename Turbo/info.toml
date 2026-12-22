@@ -1,0 +1,9 @@
+[meta]
+name = "StatsButBetter"
+author = "ReplayRebuild"
+category = "Statistics"
+version = "1.0.0"
+description = "Turbo campaign personal bests, targets, and achievement counters."
+
+[script]
+module = "StatsButBetterTurbo"
