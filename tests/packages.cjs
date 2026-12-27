@@ -18,7 +18,7 @@ for(const [folder,moduleName,files] of targets) {
     });
     assert.equal(sources[0].match(/^module\s*=\s*"([^"]+)"/m)[1],moduleName);
     const version=sources[0].match(/^version\s*=\s*"([^"]+)"/m)[1];
-    assert.equal(version,folder==='TM2'?'1.3.0':'1.1.0');
+    assert.equal(version,folder==='TM2'?'1.4.0':'1.1.0');
     const code=sources.slice(1).join('\n');
     for(const entry of ['Main','Render'])
         assert.equal(code.match(new RegExp('void '+entry+'\\(\\)','g'))?.length,1);

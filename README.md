@@ -15,7 +15,7 @@ The Turbo build compares campaign PBs with in-game regular Trackmaster (RTM) tim
 
 ## Packaging
 
-The two games have independent versions. From the checkout, run `pwsh -File build.ps1` to build both packages in `releases/local-check`. Each archive contains only that game's scripts and root manifest. The build uses a fixed file order, LF endings and fixed timestamps.
+slopMarket reads the TM2 manifest version from the release tag and the Turbo version from the release title. For example, use tag `v1.4.0` and title `StatsButBetter for TM2 1.4.0 and Turbo 1.1.0`. From the checkout, run `pwsh -File build.ps1` to build both packages in `releases/local-check`. Each archive contains only that game's scripts and root manifest. The build uses a fixed file order, LF endings and fixed timestamps.
 
 Run the following checks with Node.js and a ZIP-capable tar (such as Windows tar).
 
