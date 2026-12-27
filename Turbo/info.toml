@@ -1,9 +1,0 @@
-[meta]
-name = "StatsButBetter"
-author = "ReplayRebuild"
-category = "Statistics"
-version = "1.1.0"
-description = "Campaign PBs, RTM and STM gaps, environment and series breakdowns, and achievement counters."
-
-[script]
-module = "StatsButBetterTurbo"

@@ -1,3 +1,4 @@
+#if MP4
 // Read only the current user's saved ManiaPlanet profile. No files are written.
 namespace History {
     class ProfileReader {
@@ -9,7 +10,7 @@ namespace History {
         string[] ids;
 
         void Require(bool ok) {
-            if (!ok) { print("Unexpected data at "+pos+" out "+written+" limit "+limit+" rows "+entries.Length); throw("Invalid profile data"); }
+            if (!ok) throw("Invalid profile data");
         }
         uint Byte() {
             Require(pos<limit);
@@ -167,3 +168,4 @@ namespace History {
         }
     }
 }
+#endif

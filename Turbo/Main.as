@@ -1,3 +1,4 @@
+#if TURBO
 bool visible=false, vr=false, descending=false;
 uint sortKey=5, page=0, tab=0;
 string[] envs={"All environments","Canyon","Valley","Lagoon","Stadium"};
@@ -206,12 +207,23 @@ void Refresh(){
     }
 }
 
+// An older Turbo install can load under its own file or folder ID.
+// Yield the menu to that copy without unloading plugins or touching files.
+bool LegacyTurboEnabled() {
+    auto zip=Meta::GetPluginFromID("StatsButBetter-Turbo");
+    if(zip !is null && zip.Enabled) return true;
+    auto folder=Meta::GetPluginFromID("StatsButBetterTurbo");
+    if(folder !is null && folder.Enabled) return true;
+    auto local=Meta::GetPluginFromID("StatsButBetter-Turbo-local");
+    return local !is null && local.Enabled;
+}
+
 void Main(){
     while(true) {
         sleep(1250);
         if(!visible) continue;
         auto a=cast<CTrackMania>(GetApp());
-        if(a is null || a.CurrentPlayground !is null) {
+        if(a is null || a.CurrentPlayground !is null || LegacyTurboEnabled()) {
             visible=false;
             ClearSnapshot();
             continue;
@@ -219,3 +231,4 @@ void Main(){
         if(Time::Now-lastScan>=5000) Refresh();
     }
 }
+#endif

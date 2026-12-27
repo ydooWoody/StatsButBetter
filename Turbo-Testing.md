@@ -1,4 +1,4 @@
-# StatsButBetter for Turbo 1.1.0
+# StatsButBetter for Turbo
 
 Opening the plugin takes a fresh snapshot. Keep the solo campaign board open while browsing.
 Turbo must supply a signed-in main player, ready local scores and a unique set of maps
@@ -139,7 +139,7 @@ lists TotalPlayTime on the player profile, without a per-map breakdown.
 [ghost](https://turbo.openplanet.dev/Game/CGameCtnGhost) respawns are scoped to
 their objects. No cumulative per-map meaning is established.
 
-## Installed Turbo 1.29.20 bindings
+## Previous split release on Turbo 1.29.20
 
 The installed Turbo compiler rejected Draw::GetWidth and Draw::GetHeight.
 The Display equivalents compiled and the plugin opened through Plugins.

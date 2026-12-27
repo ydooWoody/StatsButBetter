@@ -1,10 +1,10 @@
 // Run node tests/super-targets.cjs. The snapshot digest is over 200 comma-separated
 // decimal milliseconds in #001..#200 order, checked against the sheet with the PC correction for 086.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const scripts=require('./target.cjs').target('TURBO');
 const vm = require('node:vm');
-const main = fs.readFileSync('Turbo/Main.as','utf8').replaceAll('\r','');
-const ui = fs.readFileSync('Turbo/Window.as','utf8').replaceAll('\r','');
+const main = scripts['Turbo/Main.as'];
+const ui = scripts['Turbo/Window.as'];
 const times = main.match(/const uint\[\] superTimes=\{([^}]+)\}/)[1]
     .replace(/\/\/[^\n]*/g,'').split(',').map(Number);
 assert.equal(times.length,200);

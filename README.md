@@ -1,31 +1,51 @@
 # StatsButBetter
 
-Openplanet statistics for TrackMania² and Trackmania Turbo. Download the package for your game from [Releases](https://github.com/ydooWoody/StatsButBetter/releases/latest).
+One **StatsButBetter.op** supports TrackMania² on ManiaPlanet 4 and Trackmania Turbo. The first unified version is 1.5.0. Older releases have separate downloads. Use the package that matches your game if you install an older release.
 
-| Game | Package | Install folder |
-| --- | --- | --- |
-| TrackMania² / ManiaPlanet 4 | StatsButBetter.op | %USERPROFILE%\Openplanet4\Plugins |
-| Trackmania Turbo | StatsButBetter-Turbo.op | %USERPROFILE%\OpenplanetTurbo\Plugins |
+## Installation
 
-Close the game, copy the matching file into its folder, then restart. Keep only one copy of the plugin in each profile.
+Close the target game first. Keep one copy in each Openplanet installation.
 
-The TM2 build reads the active saved profile for per-map history. Filter records by title pack, environment or activity, and compare driving time, editing time, resets and finishes. It also corrects long playtime totals in the game statistics screen.
+| Game | Destination |
+| --- | --- |
+| TrackMania² | `%USERPROFILE%\Openplanet4\Plugins\StatsButBetter.op` |
+| Turbo | `%USERPROFILE%\OpenplanetTurbo\Plugins\StatsButBetter.op` |
 
-The Turbo build compares campaign PBs with in-game regular Trackmaster (RTM) times or an offline snapshot of [Turbo Center’s STM times](https://docs.google.com/spreadsheets/d/1NgkSbAMPm3VcLhXi1Z5oLPQQ8vCjcCSI2S_U_lTOkPA/edit#gid=193237318). Track 086 uses the PC target of 43.018. Turbo’s awarded Super medals may differ. Choose Closest first to see the smallest gaps you still need to close. Breakdown groups results by environment and series. VR uses regular targets. Career shows local achievement counters.
+Move old StatsButBetter packages and development folders outside that game's Plugins folder before copying the new file. In Turbo this includes **StatsButBetter-Turbo.op**, **StatsButBetterTurbo** and local test copies. Keep backups outside Plugins. If the old Turbo ID was disabled, defer installing the new ID until you want it enabled. Openplanet can treat it as a new plugin. Leave game saves, Openplanet settings and storage alone. To roll back, close the game, move the new package out and restore the original files under their original names.
 
-## Packaging
+### Updating through slopMarket
 
-slopMarket reads the TM2 manifest version from the release tag and the Turbo version from the release title. For example, use tag `v1.4.0` and title `StatsButBetter for TM2 1.4.0 and Turbo 1.1.0`. From the checkout, run `pwsh -File build.ps1` to build both packages in `releases/local-check`. Each archive contains only that game's scripts and root manifest. The build uses a fixed file order, LF endings and fixed timestamps.
+TM2 can update in place. In Turbo, close the game and move the old split package outside Plugins first. Reopen the game, use **Check now** and confirm version 1.5.0 or newer before installing. If slopMarket shows **Other build**, close the game and move the conflicting copy outside Plugins. A cached split catalog may still look for the old filename.
 
-Run the following checks with Node.js and a ZIP-capable tar (such as Windows tar).
+### Optional installer
+
+An optional PowerShell 7 helper for this checkout previews the operation by default. Build first or supply the verified package path with `-Package`. Add `-Apply` only after reviewing the preview. It backs up recognized ZIPs, refuses source folders and unknown copies, and restores the previous ZIPs if the replacement fails.
 
 ```powershell
-node tests/tm2.cjs
-node tests/turbo.cjs
-node tests/super-targets.cjs
-node tests/context-fixture.cjs
-node tests/lzo-fixture.cjs
-node tests/packages.cjs
+pwsh -File install.ps1 -Game Turbo
+pwsh -File install.ps1 -Game TM2
 ```
 
-The automated tests use synthetic data and check the package contents. Before publishing, verify the Statistics screen and Map History in a TM2 title in ManiaPlanet 4, and Campaign, VR, Career and Breakdown in Turbo. Attach both packages to the stable release.
+## TrackMania²
+
+Open **Profile → Statistics → Map History**. Filter by title pack, environment or activity. Search for a map or author and compare driving, editing, resets and finishes. The plugin corrects long playtime totals on the Statistics page. Map History reads the active saved ManiaPlanet profile locally, read-only, when requested.
+
+## Turbo
+
+Open the solo campaign board and choose **Plugins → StatsButBetter**. Switch between regular Trackmaster (RTM) and Super Trackmaster (STM). Closest first shows the smallest positive PB gaps. The [Turbo Center reference](https://docs.google.com/spreadsheets/d/1NgkSbAMPm3VcLhXi1Z5oLPQQ8vCjcCSI2S_U_lTOkPA/edit#gid=193237318) is bundled offline with PC 086 at 43.018. Target comparisons can differ from awarded medals. VR uses RTM.
+
+Breakdown groups times by environment and series. Career includes 41 local achievement counters, including raw distance by environment. A dash means the counter was unavailable. Zero means Turbo returned zero. Turbo uses the game APIs and never opens a saved profile. See [Turbo data and limitations](Turbo-Testing.md).
+
+## Build and verify
+
+Use PowerShell 7, Node.js and a ZIP-capable tar. The build produces `releases/unified/StatsButBetter.op` from one root manifest with fixed entry order, timestamps and LF line endings. The archive contains both implementations guarded by `MP4` and `TURBO`. Only the matching implementation contributes entry points.
+
+```powershell
+pwsh -File build.ps1
+node tests/packages.cjs
+node tests/context-fixture.cjs
+node tests/lzo-fixture.cjs
+pwsh -File tests/migration.ps1
+```
+
+The package check runs the TM2, Turbo and Super target suites against the archive. The fixtures use synthetic data. [Live validation and catalog rollout](Validation.md) are separate release checks.

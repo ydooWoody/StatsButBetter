@@ -1,3 +1,4 @@
+#if MP4
 // The profile stores seconds. Multiplying by 1000 overflows after 596 hours.
 string HoursMinutes(uint seconds) {
     uint minutes = (seconds / 60) % 60;
@@ -91,3 +92,4 @@ void OnDestroyed() {
     restoring = true;
     Refresh();
 }
+#endif

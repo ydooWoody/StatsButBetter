@@ -1,3 +1,4 @@
+#if MP4
 namespace History {
     UI::Font@ bold;
     UI::Font@ banner;
@@ -83,7 +84,6 @@ namespace History {
             packs.Resize(0); packs.InsertLast("All packs"); packs.InsertLast("Official titles");
             for(uint i=0;i<reader.titles.Length;i++) packs.InsertLast(reader.titles[i]);
             stamp=Time::FormatString("%H:%M");
-            print("Read "+rows.Length+" records from "+reader.titles.Length+" packs.");
             if(first) Reset();
             else {
                 uint previous=page;
@@ -91,7 +91,6 @@ namespace History {
                 Filter(); page=previous;
             }
         } catch {
-            print(getExceptionInfo());
             notice=SamePlayer() && rows.Length>0?"Reload failed. Showing previous data.":error;
         }
         loading=false;
@@ -251,7 +250,7 @@ void Render() {
         History::opened=false;
         History::active=title; History::freshPage=true; History::Reset();
     }
-    float w=Display::GetWidth()/UI::GetScale(), h=Display::GetHeight()/UI::GetScale();
+    float w=StatsWidth(), h=StatsHeight();
     int flags=UI::WindowFlags::NoTitleBar|UI::WindowFlags::NoMove|UI::WindowFlags::NoResize|UI::WindowFlags::NoSavedSettings;
     UI::PushStyleColor(UI::Col::WindowBg,History::ink);
     UI::PushStyleColor(UI::Col::Button,vec4(.045f,.40f,.64f,1));
@@ -280,3 +279,4 @@ void Render() {
     UI::PopFont();
     UI::PopStyleColor(11);
 }
+#endif

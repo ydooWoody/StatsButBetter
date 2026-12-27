@@ -1,10 +1,10 @@
 // Run with node tests/turbo.cjs from StatsButBetter. Exercises a subset of
 // AngelScript as JS against synthetic Turbo calls. Does not check API bindings.
-const fs = require('node:fs');
+const scripts=require('./target.cjs').target('TURBO');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const main = fs.readFileSync('Turbo/Main.as','utf8').replaceAll('\r','');
-const ui = fs.readFileSync('Turbo/Window.as','utf8').replaceAll('\r','');
+const main = scripts['Turbo/Main.as'];
+const ui = scripts['Turbo/Window.as'];
 function translate(s) {
     return s.replace(/Track@\[\] board\(200\);/g,'let board=Array(200).fill(null);')
         .replace('Track@[] extras;', 'let extras=[];')
@@ -42,7 +42,8 @@ const app = {UserManagerScript:users,CurrentPlayground:null,
 const output=[];
 const stats=new Map();
 stats.Set=stats.set; stats.DeleteAll=stats.clear;
-const context=vm.createContext({app,stats,CGameScoreAndLeaderBoardManagerScript:{ELocalScoreStatus:{Loaded:3}}, Track:()=>({}), sleep:()=>{},Time:{Now:1,Format:String},
+const installed=new Map();
+const context=vm.createContext({app,stats,Meta:{GetPluginFromID:id=>installed.get(id)??null},CGameScoreAndLeaderBoardManagerScript:{ELocalScoreStatus:{Loaded:3}}, Track:()=>({}), sleep:()=>{},Time:{Now:1,Format:String},
     UI:{MenuItem:()=>true, Text:s=>output.push(s),TextDisabled:s=>output.push(s),
         TextWrapped:s=>output.push(s),PushStyleColor:()=>{},PopStyleColor:()=>{},Col:{}},
     Text:{Format:(_,n)=>n.toFixed(3)},vec4:()=>{},string:String,int:Number,uint:Math.trunc,float:Number,
@@ -145,5 +146,61 @@ assert.doesNotMatch(main+ui,/\b(print|warn|error|trace)\(|Net::|IO::File|Dev::/)
 console.log('PASS synthetic menu, board, filters, tiers, gaps, breakdown, refresh, isolation and cleanup');
 
 assert.doesNotMatch(ui,/Draw::Get(?:Width|Height)/);
-assert.match(ui,/Display::GetWidth\(\)/);
-assert.match(ui,/Display::GetHeight\(\)/);
+assert.match(scripts['Main.as'],/Display::GetWidth\(\)/);
+assert.match(scripts['Main.as'],/Display::GetHeight\(\)/);
+
+// Exercise the real summary table and dictionary lookups with every allowed key.
+const environments=['Canyon','Valley','Lagoon','Stadium'];
+const colors=['White','Green','Blue','Red','Black'];
+const expected=[
+    'TrackmasterMedalsCount','GoldMedalsCount','TryHarderCount',
+    'AwesomeDriftCount','AwesomeJumpCount','AwesomeSpeedCount',
+    ...environments.map(e=>'DistanceIn'+e),
+    ...colors.flatMap(c=>[...environments.map(e=>c+e+'BronzeCount'),c+'SilverCount']),
+    'DDriverNewMedals','ArcadeModePlayed','CarCustomCount','RoomsCreatedCount',
+    'RandomGenTracksCount','OnlineRacesCompleteCount'
+];
+assert.equal(new Set(expected).size,41);
+const names=key=>JSON.parse('['+main.match(new RegExp('string\\[\\] '+key+'=\\{([^}]+)\\}'))[1]+']');
+context.envs=names('envs');context.series=names('series');
+assert.deepEqual(context.envs.slice(1),environments);assert.deepEqual(context.series,colors);
+context.environment=context.envs[0];
+const calls=[];
+context.vec2=()=>{};
+Object.assign(context.UI,{Dummy(){},Separator(){},TableFlags:{RowBg:1},BeginTable:()=>true,EndTable(){}});
+context.lookup=name=>{calls.push(name);return stats.get(name)};
+const summary=ui.slice(0,ui.indexOf('uint Objective')).replace(
+    'if(!stats.Get(name,n))','n=lookup(name); if(n===undefined)');
+vm.runInContext(translate(summary),context);
+app.CurrentPlayground=null;
+app.AchievementsScriptManager.Stats=[
+    ...expected.map((key,i)=>({UserId:player,StatDesc:{DisplayName:key},Value:i})),
+    ...['DistanceInUnknown','BlackGoldCount','Unknown'].map(key=>({
+        UserId:player,StatDesc:{DisplayName:key},get Value(){throw Error('unexpected read')}
+    })),
+    {UserId:{Value:2},StatDesc:{DisplayName:expected[0]},get Value(){throw Error('other player')}}
+];
+context.Refresh();assert.deepEqual([...stats.keys()],expected);
+output.length=0;context.Summary();
+assert.deepEqual(calls,expected);
+assert.deepEqual(output.join(' ').match(/\d+/g).map(Number),expected.map((_,i)=>i));
+app.AchievementsScriptManager.Stats.splice(7,1);
+context.Refresh();output.length=0;context.Summary();
+assert.match(output.join(' '),/Trackmaster\s+0 .*Canyon 6 Valley - Lagoon 8 Stadium 9/);
+app.AchievementsScriptManager=null;
+context.Refresh();assert.equal(stats.size,0);
+for(const name of expected)assert.equal(context.Counter(name),'-');
+console.log('PASS 41 Career counters, raw distances, zero vs unavailable, unknown and other-player exclusion');
+
+// A loaded, enabled legacy ID owns its menu until the user migrates.
+for(const id of ['StatsButBetter-Turbo','StatsButBetterTurbo','StatsButBetter-Turbo-local']){
+    installed.set(id,{Enabled:true});
+    context.RenderMenu();assert.equal(context.visible,false);
+    installed.get(id).Enabled=false;
+    context.RenderMenu();assert.equal(context.visible,true);
+    assert.equal(context.tracks.length,201);
+    installed.get(id).Enabled=true;
+    context.Main();assert.equal(context.visible,false);assert.equal(context.tracks.length,0);
+    installed.delete(id);
+}
+console.log('PASS enabled and disabled legacy ZIP, folder and local build handling');

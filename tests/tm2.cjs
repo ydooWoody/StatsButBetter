@@ -1,9 +1,9 @@
 // Run node tests/tm2.cjs from the checkout. No game, real profile or network access.
 // Like turbo.cjs, translate only the tested AngelScript routines into a mock VM.
-const fs = require('node:fs');
+const scripts=require('./target.cjs').target('MP4');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const read = name => fs.readFileSync('TM2/'+name+'.as','utf8').replaceAll('\r','');
+const read = name => scripts['TM2/'+name+'.as'];
 const main=read('Main'), history=read('History'), reader=read('Profile');
 function section(src,first,after) {
     const start=src.indexOf(first),end=src.indexOf(after,start);

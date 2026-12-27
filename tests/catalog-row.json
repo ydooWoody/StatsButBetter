@@ -1,0 +1,11 @@
+{
+  "repo": "StatsButBetter",
+  "title": "StatsButBetter",
+  "game": "both",
+  "summary": "Browse TM2 map history and playtime, or compare Turbo campaign targets and Career counters.",
+  "conflicts": [
+    "StatsButBetter-Turbo",
+    "StatsButBetterTurbo",
+    "StatsButBetter-Turbo-local"
+  ]
+}

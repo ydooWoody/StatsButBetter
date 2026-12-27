@@ -11,9 +11,11 @@ See where your driving time goes. Browse the map history stored in your active M
 
 ## Turbo
 
-Switch between in-game RTM and offline Turbo Center STM times to see which campaign targets are closest. Open the solo campaign board to load your times.
+Open the solo campaign board and choose Plugins > StatsButBetter. Compare PBs on all 200 tracks against RTM or Turbo Center PC STM times.
 
 - Sort by the smallest unbeaten gap and see how much time to save.
 - Filter by environment and compare totals by series.
 - Review VR tracks in their own tab.
-- Check achievement counts and raw distance counters by environment.
+- Explore 41 Career counters including raw distance by environment. A dash means unavailable.
+
+Upgrading from the split Turbo build? Close Turbo and move StatsButBetter-Turbo.op and old source copies outside Plugins. Keep your settings and saves. Use Check now and install version 1.5.0 or newer.

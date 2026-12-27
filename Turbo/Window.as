@@ -1,3 +1,4 @@
+#if TURBO
 string Counter(const string &in name){
     uint n;
     if(!stats.Get(name,n))return "-";
@@ -262,11 +263,12 @@ void Campaign(){
     UI::SameLine();if(UI::Button("Last"))page=pages-1;
 }
 void RenderMenu(){
+    if(LegacyTurboEnabled()) return;
     if(UI::MenuItem("StatsButBetter", "",visible)){visible=!visible;if(visible)Refresh();else ClearSnapshot();}
 }
 void Render(){
-    if(!visible)return;
-    float w=Display::GetWidth()/UI::GetScale(),h=Display::GetHeight()/UI::GetScale();
+    if(!visible || LegacyTurboEnabled())return;
+    float w=StatsWidth(),h=StatsHeight();
     float width=Math::Min(1160.f,w*.92f),height=Math::Min(680.f,h*.82f);
     UI::SetNextWindowPos(int((w-width)*.5f),int((h-height)*.5f),UI::Cond::FirstUseEver);
     UI::SetNextWindowSize(int(width),int(height),UI::Cond::FirstUseEver);
@@ -293,3 +295,4 @@ void Render(){
     UI::End();UI::PopStyleColor(4);
     if(!visible) ClearSnapshot();
 }
+#endif
