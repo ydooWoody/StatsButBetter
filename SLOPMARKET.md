@@ -11,9 +11,9 @@ See where your driving time goes. Browse the map history stored in your active M
 
 ## Turbo
 
-Track campaign progress and see which personal bests are closest to the next target. Open the solo campaign board once to load your times.
+Switch between in-game RTM and offline Turbo Center STM times to see which campaign targets are closest. Open the solo campaign board to load your times.
 
-- Compare personal bests and target times by track.
-- Sort records and filter by environment or series.
+- Sort by the smallest unbeaten gap and see how much time to save.
+- Filter by environment and compare totals by series.
 - Review VR tracks in their own tab.
-- Check achievement counts and distance driven in each environment.
+- Check achievement counts and raw distance counters by environment.
